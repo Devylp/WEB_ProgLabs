@@ -1,0 +1,9 @@
+[run]
+branch = True
+source = tasks
+omit =
+    */migrations/*
+    */tests/*
+    */management/*
+[report]
+show_missing = True

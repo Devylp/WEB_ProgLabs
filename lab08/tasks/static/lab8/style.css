@@ -1,0 +1,11 @@
+:root {
+  color-scheme: light;
+  font: 110%/1.6 "Segoe UI", system-ui, sans-serif;
+  color: #172f36;
+  background: #eef4f3;
+}
+main { max-width: 39rem; margin: 10vh auto; padding: 2rem; background: white; }
+h1 { line-height: 1.15; }
+button { font: inherit; color: white; background: #12594d; border: 0; padding: .5rem 1rem; cursor: pointer; }
+button:focus-visible { outline: 3px solid #77410f; outline-offset: 3px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,0 +1,5 @@
+[
+  {"model":"auth.user","pk":71,"fields":{"username":"ira","password":"!","is_active":true,"date_joined":"2025-01-01T10:00:00Z"}},
+  {"model":"auth.user","pk":72,"fields":{"username":"max","password":"!","is_active":true,"date_joined":"2025-01-01T10:00:00Z"}},
+  {"model":"tasks.task","pk":81,"fields":{"owner":71,"title":"Разобрать запрос","priority":2,"version":1}}
+]

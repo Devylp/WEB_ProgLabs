@@ -1,0 +1,76 @@
+services:
+  web:
+    build: .
+    environment:
+      QUEUE_URL: redis://redis:6379/1
+      CACHE_URL: redis://redis:6379/0
+      DEBUG: "0"
+      ALLOWED_HOSTS: "${SITE_HOST:-localhost},localhost,127.0.0.1"
+      SECRET_KEY: "${SECRET_KEY:-}"
+      SECRET_KEY_FILE: /var/lib/lab8/django.key
+      DATABASE_PATH: /var/lib/lab8/db.sqlite3
+      STATIC_ROOT: /var/www/static
+      BEHIND_HTTPS_PROXY: "1"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS-https://localhost:4443}"
+      CSRF_TRUSTED_ORIGINS: "${CSRF_TRUSTED_ORIGINS-https://localhost:4443}"
+    volumes:
+      - lab8_data:/var/lib/lab8
+      - lab8_static:/var/www/static
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; r = u.Request('http://127.0.0.1:8000/api/csrf/', headers={'X-Forwarded-Proto':'https'}); u.urlopen(r, timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - queue_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["python", "manage.py", "report_worker"]
+    environment:
+      DATABASE_PATH: /var/lib/lab8/db.sqlite3
+      QUEUE_URL: redis://redis:6379/1
+    volumes:
+      - lab8_data:/var/lib/lab8
+    depends_on:
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nginx:
+    build: ./deploy/nginx
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-8443}:443"
+    environment:
+      SITE_HOST: "${SITE_HOST:-localhost}"
+      HTTPS_PORT: "${HTTPS_PORT:-8443}"
+      TLS_MODE: "${TLS_MODE:-demo}"
+      NGINX_ENVSUBST_FILTER: "^(SITE_HOST|HTTPS_PORT)$$"
+    volumes:
+      - lab8_static:/var/www/static:ro
+      - "${TLS_SOURCE:-lab8_tls}:/etc/nginx/tls:${TLS_ACCESS:-rw}"
+    restart: unless-stopped
+
+volumes:
+  queue_data:
+  lab8_data:
+  lab8_static:
+  lab8_tls:

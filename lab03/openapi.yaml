@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: Учебный API задач
+  version: '3.0'
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /:
+    get:
+      operationId: getServerInfo
+      responses:
+        '200':
+          description: Информация о запросе
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, method, path]
+                properties:
+                  service: { type: string }
+                  method: { type: string }
+                  path: { type: string }
+    head:
+      operationId: getServerHeaders
+      responses:
+        '200': { description: Заголовки ответа }
+  /api/tasks/:
+    get:
+      operationId: listTasks
+      summary: Получить список задач по возрастанию id
+      responses:
+        '200':
+          description: Список задач
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Task' }
+        '500': { $ref: '#/components/responses/Error500' }
+    post:
+      operationId: createTask
+      summary: Создать задачу
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskInput' }
+      responses:
+        '201':
+          description: Созданная задача
+          headers:
+            Location:
+              description: Путь нового ресурса
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        '400': { $ref: '#/components/responses/Error400' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '415': { $ref: '#/components/responses/Error415' }
+        '500': { $ref: '#/components/responses/Error500' }
+  /api/tasks/{id}/:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      operationId: getTask
+      summary: Получить задачу
+      responses:
+        '200':
+          description: Задача
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Error500' }
+    put:
+      operationId: replaceTask
+      summary: Заменить название и приоритет задачи
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TaskInput' }
+      responses:
+        '200':
+          description: Обновлённая задача
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Task' }
+        '400': { $ref: '#/components/responses/Error400' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '415': { $ref: '#/components/responses/Error415' }
+        '500': { $ref: '#/components/responses/Error500' }
+    delete:
+      operationId: deleteTask
+      summary: Удалить задачу
+      responses:
+        '204': { description: Задача удалена }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Error500' }
+components:
+  schemas:
+    TaskInput:
+      type: object
+      required: [title, priority]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120, example: Подготовить доклад }
+        priority: { type: integer, minimum: 1, maximum: 5, example: 3 }
+    Task:
+      type: object
+      required: [id, title, priority]
+      properties:
+        id: { type: integer, format: int64, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        priority: { type: integer, minimum: 1, maximum: 5 }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, fields]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+  responses:
+    Error400:
+      description: Ошибка формата или полей запроса
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Error404:
+      description: Задача отсутствует
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Error405:
+      description: Метод не поддерживается
+      headers:
+        Allow:
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Error409:
+      description: Задача с таким названием уже существует
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Error415:
+      description: Тип содержимого должен быть application/json
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Error500:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

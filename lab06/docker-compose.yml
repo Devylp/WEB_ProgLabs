@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_PATH: /data/tasks.sqlite3
+      SECRET_KEY: ${SECRET_KEY:-local-container-key}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DEBUG: ${DEBUG:-0}
+    volumes:
+      - tasks-data:/data
+volumes:
+  tasks-data:

@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.coverage
+htmlcov
+staticfiles
+*.sqlite3*
+tls
+*.pem
+*.key

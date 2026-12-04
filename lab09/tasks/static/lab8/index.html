@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стенд Nginx и Django</title>
+  <link rel="stylesheet" href="/static/lab8/style.css">
+</head>
+<body>
+  <main>
+    <h1>Стенд Nginx и Django</h1>
+    <p>Эту страницу и таблицу стилей отдаёт Nginx. Кнопка отправляет запрос
+       <code>GET /api/profile/</code> в Django с текущими cookie браузера.</p>
+    <button id="profile" type="button">Проверить сессию</button>
+    <pre id="result" aria-live="polite"></pre>
+  </main>
+  <script src="/static/lab8/profile.js"></script>
+</body>
+</html>
